@@ -73,6 +73,11 @@ export const Blog = () => {
 
       <div className='mx-5 max-w-5xl md:mx-auto my-10 mt-6'>
         <img src={data.image} alt="" className='rounded-3xl mb-5'/>
+        {data.imageCredit?.name && (
+          <p className='-mt-3 mb-5 text-xs text-center text-gray-500'>
+            Photo by <a href={data.imageCredit.url} target='_blank' rel='noopener noreferrer' className='underline'>{data.imageCredit.name}</a> via Openverse
+          </p>
+        )}
         <div className='rich-text max-w-3xl mx-auto' dangerouslySetInnerHTML={{__html:data.description}}></div>
         
         {/* comment sextion */}

@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { assets } from '../../assets/assets';
 import { useAppContext } from '../../context/AppContext';
 import toast from 'react-hot-toast';
+import PhotoPicker from './PhotoPicker';
 
 const BlogTableItem = ({ blog, fetchBlogs, index }) => {
 
@@ -9,6 +10,27 @@ const BlogTableItem = ({ blog, fetchBlogs, index }) => {
   const BlogDate = new Date(createdAt)
 
   const { axios } = useAppContext()
+
+  const [showPicker, setShowPicker] = useState(false)
+  const [savingImage, setSavingImage] = useState(false)
+
+  const changeImage = async (photo) => {
+    try {
+      setSavingImage(true)
+      const { data } = await axios.post('/api/blog/update-image', { id: blog._id, photoId: photo.id })
+      if (data.success) {
+        toast.success(data.message)
+        setShowPicker(false)
+        await fetchBlogs()
+      } else {
+        toast.error(data.message)
+      }
+    } catch (error) {
+      toast.error(error.message)
+    } finally {
+      setSavingImage(false)
+    }
+  }
 
   const deleteBlog = async () => {
     const confirm = window.confirm('Are you sure you want to delete this blog?')
@@ -51,6 +73,8 @@ const BlogTableItem = ({ blog, fetchBlogs, index }) => {
       </td>
       <td className='px-2 py-4 flex text-xs gap-3'>
         <button onClick={togglePublish} className='border px-2 py-0.5 mt-1 rounded cursor-pointer'>{blog.isPublished ? 'Unpublish' : 'Publish'}</button>
+        <button onClick={() => setShowPicker(true)} className='border px-2 py-0.5 mt-1 rounded cursor-pointer'>Change image</button>
+        {showPicker && <PhotoPicker initialQuery={title} busy={savingImage} onSelect={changeImage} onClose={() => setShowPicker(false)} />}
         <img src={assets.cross_icon} className='w-8 hover:scal-110 transition-all cursor-pointer' alt="" onClick={deleteBlog}/>
       </td>
     </tr>

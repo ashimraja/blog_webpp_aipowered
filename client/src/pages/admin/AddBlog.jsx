@@ -4,6 +4,7 @@ import Quill from 'quill';
 import { useAppContext } from '../../context/AppContext';
 import toast from 'react-hot-toast';
 import {parse} from 'marked'
+import PhotoPicker from '../../components/admin/PhotoPicker'
 
 const AddBlog = () => {
 
@@ -15,6 +16,8 @@ const AddBlog = () => {
   const quillRef = useRef(null)
 
   const [image, setImage] = useState(false);
+  const [photo, setPhoto] = useState(null);
+  const [showPicker, setShowPicker] = useState(false);
   const [title, setTitle] = useState("");
   const [subTitle, setSubTitle] = useState("");
   const [category, setCategory] = useState("Startup");
@@ -41,19 +44,21 @@ const AddBlog = () => {
     
     try {
       e.preventDefault();
+      if(!image && !photo) return toast.error('Please add a thumbnail')
       setIsAdding(true)
       const blog ={
         title, subTitle, description: quillRef.current.root.innerHTML,
-        category, isPublished
+        category, isPublished, photoId: photo?.id
       }
       const formData = new FormData()
       formData.append('blog', JSON.stringify(blog))
-      formData.append('image', image)
+      if(image) formData.append('image', image)
 
       const {data} = await axios.post(`/api/blog/add`,formData);
       if(data.success){
         toast.success(data.message)
         setImage(false)
+        setPhoto(null)
         setTitle('')
         quillRef.current.root.innerHTML = ''
         setCategory('Startup')
@@ -78,11 +83,13 @@ const AddBlog = () => {
     <form onSubmit={onSubmitHandler} className='flex-1 bg-blue-50/50 text-gray-600 h-full overflow-scroll'>
       <div className='bg-white w-full max-w-3xl p-4 md:p-10 sm:m-10 shadow rounded'>
 
-        <p>Upload thumbnail</p>
+        <p>Thumbnail</p>
         <label htmlFor="image">
-          <img src={!image?assets.upload_area : URL.createObjectURL(image)} alt="" className='mt-2 h-16 rounded cursor-pointer'/>
-          <input onChange={(e)=>setImage(e.target.files[0])} type="file" id='image' hidden required/>
+          <img src={image ? URL.createObjectURL(image) : photo ? photo.thumbnail : assets.upload_area} alt="" className='mt-2 h-16 rounded cursor-pointer'/>
+          <input onChange={(e)=>{ if(e.target.files[0]){ setImage(e.target.files[0]); setPhoto(null) } }} type="file" accept='image/*' id='image' hidden/>
         </label>
+        <button type='button' onClick={()=>setShowPicker(true)} className='mt-2 text-xs text-primary hover:underline cursor-pointer'>Search free photos</button>
+        {showPicker && <PhotoPicker initialQuery={title} onClose={()=>setShowPicker(false)} onSelect={(selected)=>{ setPhoto(selected); setImage(false); setShowPicker(false) }}/>}
 
         <p className='mt-4'>Blog title</p>
         <input type="text" placeholder='Give your post a clear title' required className='w-full max-w-lg mt-2 p-2 border border-gray-300 outline-none rounded' onChange={e=>setTitle(e.target.value)} value={title}/>

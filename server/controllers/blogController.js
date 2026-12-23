@@ -3,40 +3,44 @@ import imagekit from "../configs/imageKit.js";
 import Blog from "../models/Blog.js";
 import Comment from "../models/Comment.js";
 import main from "../configs/gemini.js";
+import { getPhoto } from "../configs/openverse.js";
+
+const uploadImage = async (file, fileName) => {
+  const response = await imagekit.upload({ file, fileName, folder: "/blogs" });
+
+  //optimization through imagekit URL transformation
+  return imagekit.url({
+    path: response.filePath,
+    transformation: [
+      { quality: "auto" },
+      { format: "webp" },
+      { width: "1280" },
+    ],
+  });
+};
+
+// Copies an Openverse photo to ImageKit
+const uploadStockPhoto = async (photoId) => {
+  const { file, fileName, credit } = await getPhoto(photoId);
+  return { image: await uploadImage(file, fileName), imageCredit: credit };
+};
 
 export const addBlog = async (req, res) => {
   try {
-    const { title, subTitle, category, description, isPublished } = JSON.parse(
+    const { title, subTitle, category, description, isPublished, photoId } = JSON.parse(
       req.body.blog
     );
     const imageFile = req.file;
 
-    if (!title || !description || !category || !imageFile) {
+    if (!title || !description || !category || (!imageFile && !photoId)) {
       return res.json({ success: false, message: "Missing required fields" });
     }
 
-    const fileBuffer = fs.readFileSync(imageFile.path);
+    const imageData = imageFile
+      ? { image: await uploadImage(fs.readFileSync(imageFile.path), imageFile.originalname) }
+      : await uploadStockPhoto(photoId);
 
-    //upload image to ImageKit
-    const response = await imagekit.upload({
-      file: fileBuffer,
-      fileName: imageFile.originalname,
-      folder: "/blogs",
-    });
-
-    //optimization through imagekit URL transformation
-    const optimizedImageUrl = imagekit.url({
-      path: response.filePath,
-      transformation: [
-        { quality: "auto" },
-        { format: "webp" },
-        { width: "1280" },
-      ],
-    });
-
-    const image = optimizedImageUrl;
-
-    await Blog.create({ title, subTitle, description, category, image, isPublished });
+    await Blog.create({ title, subTitle, description, category, isPublished, ...imageData });
 
     res.json({ success: true, message: "Blog added successfull" });
   } catch (error) {
@@ -86,6 +90,21 @@ export const togglePublish = async (req, res) => {
     blog.isPublished = !blog.isPublished;
     await blog.save();
     res.json({ success: true, message: "Blog status updated" });
+  } catch (error) {
+    res.json({ success: false, message: error.message });
+  }
+};
+
+export const updateBlogImage = async (req, res) => {
+  try {
+    const { id, photoId } = req.body;
+    const blog = await Blog.findById(id);
+    if (!blog) {
+      return res.json({ success: false, message: "Blog not found" });
+    }
+    Object.assign(blog, await uploadStockPhoto(photoId));
+    await blog.save();
+    res.json({ success: true, message: "Image updated" });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }

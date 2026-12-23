@@ -1,5 +1,5 @@
 import express from 'express'
-import { addBlog, addComment, deleteBlogById, generateContent, getAllBlogs, getBlogById, getBlogComment, togglePublish } from '../controllers/blogController.js'
+import { addBlog, addComment, deleteBlogById, generateContent, getAllBlogs, getBlogById, getBlogComment, togglePublish, updateBlogImage } from '../controllers/blogController.js'
 import upload from '../middleware/multer.js'
 import auth from '../middleware/auth.js'
 
@@ -10,6 +10,7 @@ blogRouter.get('/all',getAllBlogs)
 blogRouter.get('/:blogId', getBlogById)
 blogRouter.post('/delete', auth, deleteBlogById)
 blogRouter.post('/toggle-publish', auth, togglePublish)
+blogRouter.post('/update-image', auth, updateBlogImage)
 blogRouter.post('/add-comment', addComment)
 blogRouter.post('/comments', getBlogComment)
 blogRouter.post('/generate', auth, generateContent)

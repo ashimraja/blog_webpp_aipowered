@@ -27,7 +27,7 @@ const Dashboard = () => {
 
   useEffect(()=>{
     fetchDashboard();
-  })
+  },[])
 
   return (
     <div className='flex-1 p-4 md:p-10 bg-blue-50/50'>

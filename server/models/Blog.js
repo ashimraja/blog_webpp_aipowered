@@ -6,6 +6,7 @@ const blogSchema = new mongoose.Schema({
     description:{type:String, required:true},
     category:{type:String, required:true},
     image:{type:String, required:true},
+    imageCredit:{name:String, url:String},
     isPublished: { type: Boolean, default: false },
 },{timestamps:true})
 
