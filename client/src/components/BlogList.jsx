@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { blogCategories } from '../assets/assets'
 import { motion } from 'motion/react'
 import BlogCard from './BlogCard';
@@ -6,8 +6,7 @@ import { useAppContext } from '../context/AppContext';
 
 const BlogList = () => {
 
-  const [menu, setMenu] = useState('All');
-  const { blogs, input } = useAppContext()
+  const { blogs, input, menu, setMenu } = useAppContext()
 
   const filteredBlogs = () => {
     if (input === "") {

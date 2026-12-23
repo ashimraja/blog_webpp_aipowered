@@ -116,7 +116,7 @@ export const getBlogComment = async (req, res) => {
 export const generateContent = async(req,res)=>{
   try {
     const {prompt} = req.body
-    const content = await main(prompt + 'Generate a blog content for this topic in simple text format')
+    const content = await main(`Write a blog post in simple text format on this topic: ${prompt}\n\nReturn only the finished post, ready to publish. Do not add an introduction addressed to me, closing remarks about the draft, or placeholders such as [Your Name].`)
     res.json({success:true,content})
   } catch (error) {
     res.json({success:false,message:error.message})

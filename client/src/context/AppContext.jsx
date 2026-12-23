@@ -13,6 +13,7 @@ export const AppProvider = ({children})=>{
     const [token, setToken] = useState(null)
     const [blogs, setBlogs] = useState([])
     const [input, setInput] = useState("")
+    const [menu, setMenu] = useState("All")
 
     const fetchBlogs = async()=>{
         try {
@@ -33,7 +34,7 @@ export const AppProvider = ({children})=>{
     },[])
 
     const value = {
-        axios, navigate, token, setToken, input, setInput, blogs, setBlogs
+        axios, navigate, token, setToken, input, setInput, menu, setMenu, blogs, setBlogs
     }
 
     return(
